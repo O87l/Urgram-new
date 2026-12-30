@@ -22,6 +22,17 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_$XCODE_VERSION.app/Contents/Developer
           xcodebuild -version
 
+      - name: Free disk space
+        run: |
+          df -h /
+          KEEP=$(cd "$(xcode-select -p)/../.." && pwd -P)
+          for app in /Applications/Xcode*.app; do
+            [ -L "$app" ] && continue
+            [ "$(cd "$app" && pwd -P)" = "$KEEP" ] || sudo rm -rf "$app"
+          done
+          xcrun simctl runtime delete all || true
+          df -h /
+
       - name: Build tools
         run: brew install meson ninja nasm || true
 
