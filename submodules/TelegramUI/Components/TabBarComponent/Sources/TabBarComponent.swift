@@ -578,6 +578,7 @@ public final class TabBarComponent: Component {
     public final class View: UIView, UIGestureRecognizerDelegate {
         private let backgroundContainer: GlassBackgroundContainerView
         private let liquidLensView: LiquidLensView
+        private let selectionPillView = UIView()
         private let contextGestureContainerView: ContextControllerSourceView
         
         private var measureItemViews: [AnyHashable: ComponentView<Empty>] = [:]
@@ -1107,6 +1108,17 @@ public final class TabBarComponent: Component {
                 lensSelectionFrame = CGRect(x: 0.0, y: 0.0, width: 48.0, height: 48.0)
             }
             
+            // Urgram new: deep green selection, clipped to the lens like the selected item itself.
+            if self.selectionPillView.superview == nil {
+                self.selectionPillView.isUserInteractionEnabled = false
+                self.selectionPillView.backgroundColor = UIColor(red: 15.0 / 255.0, green: 82.0 / 255.0, blue: 38.0 / 255.0, alpha: 1.0)
+                let hasRestingBackground = self.liquidLensView.selectedContentView.subviews.first.map { String(describing: type(of: $0)).contains("RestingBackground") } ?? false
+                let pillIndex = hasRestingBackground ? 1 : 0
+                self.liquidLensView.selectedContentView.insertSubview(self.selectionPillView, at: pillIndex)
+            }
+            self.selectionPillView.isHidden = !component.theme.overallDarkAppearance || !component.tintSelectedItem || isLensCollapsed
+            transition.setFrame(view: self.selectionPillView, frame: CGRect(origin: CGPoint(), size: lensSize))
+
             self.liquidLensView.update(size: lensSize, cornerRadius: component.axis == .vertical ? lensSize.width * 0.5 : nil, selectionOrigin: lensSelectionFrame.origin, selectionSize: lensSelectionFrame.size, inset: 4.0, isDark: component.theme.overallDarkAppearance, isLifted: self.selectionGestureState != nil && component.isLiftedStateEnabled, isCollapsed: isLensCollapsed, transition: transition)
 
             var size = tabsSize
